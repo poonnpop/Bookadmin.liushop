@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Login Test - Bookstore Fulfillment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Authentication Debug Panel</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Test Login</h5>
+                        <form id="testLoginForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" value="admin">
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" value="admin123">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Test Login</button>
+                        </form>
+                        
+                        <div id="loginResult" class="mt-3"></div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Session Info</h5>
+                        <button class="btn btn-info" onclick="checkSession()">Check Session</button>
+                        <div id="sessionResult" class="mt-3"></div>
+                        
+                        <h5 class="mt-4">Quick Actions</h5>
+                        <button class="btn btn-success" onclick="goToDashboard()">Go to Dashboard</button>
+                        <button class="btn btn-warning" onclick="clearSession()">Clear Session</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('testLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/debug/login-test', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loginResult').innerHTML = 
+            '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        
+        if (data.success) {
+            setTimeout(() => {
+                window.location.href = data.redirect_url;
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        document.getElementById('loginResult').innerHTML = 
+            '<div class="alert alert-danger">Error: ' + error + '</div>';
+    });
+});
+
+function checkSession() {
+    fetch('/debug/session')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('sessionResult').innerHTML = 
+            '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+    });
+}
+
+function goToDashboard() {
+    window.location.href = '/reports/dashboard';
+}
+
+function clearSession() {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.cookie.split(";").forEach(function(c) { 
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+    });
+    window.location.reload();
+}
+</script>
+{% endblock %}

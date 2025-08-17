@@ -1,0 +1,180 @@
+# Back-office Web App – Bookstore Fulfillment System
+
+## Overview
+A complete back-office system for managing online book orders, automating daily workflow from payment confirmation to shipping label printing, stock management, tracking number updates, and reporting.
+
+---
+
+## Core Features
+
+### 1. Order Management
+- **View & Filter Orders**: Date, payment status, shipping status.
+- **Search**: By order ID, customer name, tracking number.
+- **Bulk Actions**: Confirm payment, export addresses, update tracking numbers.
+- **Order Details**: Customer info, ordered items, status, history.
+
+### 2. Address Management
+- Auto-capture addresses upon payment confirmation.
+- Edit addresses before printing.
+- Export addresses in CSV/Excel for shipping providers.
+- Assign default delivery date (next-day after order).
+
+### 3. Inventory Management
+- Stock list with SKU, available quantity, reserved quantity.
+- Auto-deduct stock after order confirmation.
+- Low stock alerts and print-on-demand trigger.
+- Stock adjustment with logging.
+
+### 4. Shipping Label Printing
+- Generate PDF labels (6–8 per A4 page).
+- Include: customer name, address, phone, order ID, tracking number, barcode/QR, logo.
+- Sort by order ID or delivery date.
+- Print preview available.
+
+### 5. Tracking Number Management
+- Manual entry or bulk upload (CSV/Excel).
+- Auto-import via shipping provider API.
+- Auto-map tracking numbers to orders.
+- Notify customers via Email/SMS/LINE OA.
+
+### 6. Shipping Provider Integration
+- Export addresses in required formats.
+- Multi-provider support.
+- API-based label creation & tracking retrieval.
+
+### 7. Fulfillment Dashboard
+- Overview of today’s orders, pending tasks, and stock alerts.
+- Quick access to common actions.
+
+### 8. Reporting
+- Daily shipping summary, monthly sales, stock movements.
+- Export as PDF/Excel.
+
+### 9. User Management & Permissions
+- Roles: Admin, Staff.
+- Audit log for changes.
+
+---
+
+## Automation Points
+- Auto-assign delivery date after payment confirmation.
+- Auto stock deduction upon order confirmation.
+- Auto print request when stock is insufficient.
+- Auto-generate labels in batch.
+- Auto customer notification when tracking is assigned.
+
+---
+
+## Data Models
+
+**Orders**
+```
+order_id, customer_id, order_date, status, delivery_date, total_amount, payment_status
+```
+
+**Customers**
+```
+customer_id, name, phone, email, address
+```
+
+**Products**
+```
+product_id, sku, name, stock_qty, price
+```
+
+**Order_Items**
+```
+order_id, product_id, quantity
+```
+
+**Stock_Log**
+```
+log_id, product_id, change_qty, reason, date
+```
+
+**Users**
+```
+user_id, name, role, email, password_hash
+```
+
+---
+
+## API Endpoints (Examples)
+
+- `GET /orders` – Retrieve orders list.
+- `POST /orders/{id}/confirm-payment` – Confirm order payment.
+- `GET /orders/export-addresses` – Export addresses CSV/Excel.
+- `POST /labels/generate` – Generate PDF labels.
+- `POST /tracking/import` – Bulk import tracking numbers.
+- `GET /stock` – View stock.
+- `POST /stock/adjust` – Adjust stock.
+
+**Example: Label Generation Request**
+```json
+{
+  "order_ids": [1001, 1002, 1003],
+  "labels_per_page": 8,
+  "include_barcode": true,
+  "paper_size": "A4"
+}
+```
+
+**Example: Tracking Import**
+```json
+{
+  "tracking_numbers": [
+    { "order_id": 1001, "tracking": "TH123456789" },
+    { "order_id": 1002, "tracking": "TH987654321" }
+  ]
+}
+```
+
+---
+
+## Printing Label Specs
+- Paper: A4 (210×297mm)
+- Labels/page: 6–8
+- Label size: ~99×70mm (8 per page)
+- Font: Sans-serif, clear readability
+- Barcode: Code128 or QR
+- Content: Name, Address, Phone, Order ID, Tracking Number, Barcode
+
+---
+
+## Error Handling
+- Prevent printing if address missing.
+- Detect duplicate tracking numbers.
+- Warn on insufficient stock before confirmation.
+- API retries and failure logging.
+
+---
+
+## Future Expansion
+- Payment gateway integration.
+- Customer portal for order tracking.
+- Multi-warehouse inventory.
+- Auto reorder from suppliers.
+
+---
+
+## Fulfillment Workflow Diagram
+```mermaid
+flowchart LR
+    A[Payment Confirmed] --> B[Capture Address]
+    B --> C[Select Ordered Items]
+    C --> D[Check Stock]
+    D -->|Insufficient| E[Trigger Print Request]
+    D -->|Sufficient| F[Generate Labels]
+    E --> F
+    F --> G[Pack Items & Assign Order Numbers]
+    G --> H[Deliver to Shipping Shop]
+    H --> I[Export Address File]
+    I --> J[Shipping Shop Sends Tracking Numbers]
+    J --> K[Record Tracking Numbers]
+    K --> L[Notify Customers]
+```
+
+---
+
+## UI Wireframes
+(Attach wireframe images for each screen: Orders, Inventory, Labels, Tracking, Reports, Settings)

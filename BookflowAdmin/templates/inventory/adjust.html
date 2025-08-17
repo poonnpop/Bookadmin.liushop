@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Adjust Stock - {{ product.name }} - Bookstore Fulfillment System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2><i class="fas fa-edit"></i> Adjust Stock</h2>
+                <div>
+                    <a href="{{ url_for('inventory.list_products') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Inventory
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Product Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-box"></i> Product Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>SKU:</strong> {{ product.sku }}</p>
+                            <p><strong>Name:</strong> {{ product.name }}</p>
+                            <p><strong>Price:</strong> ${{ "%.2f"|format(product.price) }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Current Stock:</strong> {{ product.stock_qty }}</p>
+                            <p><strong>Reserved:</strong> {{ product.reserved_qty }}</p>
+                            <p><strong>Available:</strong> {{ product.available_qty }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Adjustment Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-calculator"></i> Stock Adjustment</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Adjustment Type</label>
+                                <select name="adjustment_type" class="form-select" required>
+                                    <option value="">Select Type</option>
+                                    <option value="add">Add Stock</option>
+                                    <option value="subtract">Subtract Stock</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="quantity" class="form-control" min="1" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Reason</label>
+                            <select name="reason" class="form-select" required>
+                                <option value="">Select Reason</option>
+                                <option value="Purchase/Restock">Purchase/Restock</option>
+                                <option value="Damaged/Defective">Damaged/Defective</option>
+                                <option value="Lost/Stolen">Lost/Stolen</option>
+                                <option value="Inventory Count">Inventory Count</option>
+                                <option value="Return/Exchange">Return/Exchange</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('inventory.list_products') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Adjust Stock
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

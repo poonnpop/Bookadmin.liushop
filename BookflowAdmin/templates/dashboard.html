@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bookstore Fulfillment System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary">
+                <div class="card-body text-center">
+                    <h3>{{ today_orders }}</h3>
+                    <p>Today's Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning">
+                <div class="card-body text-center">
+                    <h3>{{ pending_orders }}</h3>
+                    <p>Pending Payment</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info">
+                <div class="card-body text-center">
+                    <h3>{{ confirmed_orders }}</h3>
+                    <p>Ready to Ship</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success">
+                <div class="card-body text-center">
+                    <h3>{{ shipped_orders }}</h3>
+                    <p>Shipped</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('orders.list_orders', payment='pending') }}" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="fas fa-credit-card"></i><br>Confirm Payments
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('shipping.labels') }}" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="fas fa-print"></i><br>Generate Labels
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('orders.export_addresses') }}" class="btn btn-outline-info w-100 mb-2">
+                                <i class="fas fa-download"></i><br>Export Addresses
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('shipping.tracking') }}" class="btn btn-outline-success w-100 mb-2">
+                                <i class="fas fa-truck"></i><br>Update Tracking
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Recent Orders -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-shopping-cart"></i> Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('orders.order_detail', order_id=order.id) }}">
+                                            {{ order.order_number }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'primary' if order.status == 'shipped' else 'warning' if order.status == 'pending' else 'success' }}">
+                                            {{ order.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if order.payment_status == 'confirmed' else 'warning' }}">
+                                            {{ order.payment_status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.order_date.strftime('%m/%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Stock Alert -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock_products %}
+                        <div class="list-group list-group-flush">
+                            {% for product in low_stock_products[:5] %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">{{ product.sku }}</small><br>
+                                    {{ product.name[:25] }}...
+                                </div>
+                                <span class="badge bg-danger">{{ product.available_qty }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if low_stock_products|length > 5 %}
+                        <div class="text-center mt-2">
+                            <a href="{{ url_for('inventory.list_products', low_stock=1) }}" class="btn btn-sm btn-outline-warning">
+                                View All ({{ low_stock_products|length }})
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center">No low stock alerts</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

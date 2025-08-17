@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Import Products - Inventory{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-file-upload"></i> Import Products from CSV</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- CSV Format Information -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> CSV Format Requirements</h5>
+                        <p>Your CSV file must have the following columns in this exact order:</p>
+                        <ol>
+                            <li><strong>SKU</strong> - Unique product code</li>
+                            <li><strong>Name</strong> - Product name</li>
+                            <li><strong>Price</strong> - Product price (numbers only)</li>
+                            <li><strong>Stock Quantity</strong> - Current stock (numbers only)</li>
+                            <li><strong>Low Stock Threshold</strong> - Alert threshold (numbers only)</li>
+                        </ol>
+                        <p class="mb-0"><strong>Note:</strong> If a product with the same SKU exists, it will be updated. New SKUs will create new products.</p>
+                    </div>
+
+                    <!-- Sample CSV Download -->
+                    <div class="mb-4">
+                        <h5>Download Sample CSV</h5>
+                        <p>Use this template to prepare your data:</p>
+                        <button type="button" class="btn btn-outline-primary" onclick="downloadSampleCSV()">
+                            <i class="fas fa-download"></i> Download Sample CSV Template
+                        </button>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select CSV File</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                            <div class="form-text">File must be in CSV format (.csv)</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('inventory.list_products') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Inventory
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-upload"></i> Import Products
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadSampleCSV() {
+    const csvContent = 'SKU,Name,Price,Stock Quantity,Low Stock Threshold\nBOOK001,Sample Book Title,19.99,100,10\nBOOK002,Another Book,24.95,50,5\nBOOK003,Third Book Example,15.00,75,8';
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = 'inventory_template.csv';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

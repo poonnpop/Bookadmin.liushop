@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Labels - Bookstore Fulfillment System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-print"></i> Generate Shipping Labels</h2>
+        </div>
+    </div>
+    
+    <!-- Label Settings -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-cog"></i> Label Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('shipping.generate_labels') }}" id="labelForm">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">Labels per Page</label>
+                                <select name="labels_per_page" class="form-select">
+                                    <option value="6">6 Labels per Page</option>
+                                    <option value="8" selected>8 Labels per Page</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Options</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="include_barcode" 
+                                           id="include_barcode" checked>
+                                    <label class="form-check-label" for="include_barcode">
+                                        Include Barcode
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary d-block" id="generateBtn" disabled>
+                                    <i class="fas fa-print"></i> Generate Labels
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orders Selection -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-shopping-cart"></i> Select Orders for Labels</h5>
+                        <div>
+                            <span id="selectedCount">0</span> orders selected
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" id="selectAll">
+                                    </th>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Address</th>
+                                    <th>Phone</th>
+                                    <th>Delivery Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set confirmed_orders = orders|selectattr('payment_status', 'equalto', 'confirmed')|list %}
+                                {% for order in confirmed_orders %}
+                                <tr class="{{ 'table-warning' if not order.shipping_address else '' }}">
+                                    <td>
+                                        <input type="checkbox" name="order_ids" value="{{ order.id }}" 
+                                               class="order-checkbox" form="labelForm"
+                                               {{ 'disabled' if not order.shipping_address else '' }}>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('orders.order_detail', order_id=order.id) }}">
+                                            {{ order.order_number }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>
+                                        {% if order.shipping_address %}
+                                            {{ order.shipping_address[:50] }}...
+                                        {% else %}
+                                            <span class="text-danger">Missing Address</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.customer.phone or '-' }}</td>
+                                    <td>
+                                        {% if order.delivery_date %}
+                                            {{ order.delivery_date.strftime('%m/%d/%Y') }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if order.payment_status == 'confirmed' else 'warning' }}">
+                                            {{ order.payment_status.title() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if not confirmed_orders %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>No confirmed orders available for label generation.</p>
+                        <a href="{{ url_for('orders.list_orders', payment='pending') }}" class="btn btn-primary">
+                            <i class="fas fa-credit-card"></i> Confirm Pending Orders
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    $('#ordersTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 5, "asc" ]],
+        "columnDefs": [
+            { "orderable": false, "targets": [0] }
+        ]
+    });
+    
+    // Handle select all checkbox
+    $('#selectAll').change(function() {
+        $('.order-checkbox:not(:disabled)').prop('checked', this.checked);
+        updateSelection();
+    });
+    
+    // Handle individual checkboxes
+    $('.order-checkbox').change(function() {
+        updateSelection();
+    });
+    
+    function updateSelection() {
+        var selectedCount = $('.order-checkbox:checked').length;
+        $('#selectedCount').text(selectedCount);
+        $('#generateBtn').prop('disabled', selectedCount === 0);
+        
+        // Update select all checkbox state
+        var totalEnabled = $('.order-checkbox:not(:disabled)').length;
+        var selectedEnabled = $('.order-checkbox:checked').length;
+        $('#selectAll').prop('checked', selectedEnabled === totalEnabled && totalEnabled > 0);
+    }
+    
+    // Initial state
+    updateSelection();
+});
+</script>
+{% endblock %}

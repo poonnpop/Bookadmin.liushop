@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Tracking Numbers - Bookstore Fulfillment System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-truck"></i> Tracking Number Management</h2>
+        </div>
+    </div>
+    
+    <!-- Import Tracking -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-upload"></i> Import Tracking Numbers</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('shipping.import_tracking') }}" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Upload CSV/Excel File</label>
+                                <input type="file" name="tracking_file" class="form-control" 
+                                       accept=".csv,.xlsx,.xls" required>
+                                <div class="form-text">
+                                    File should have columns: order_number, tracking_number
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary d-block">
+                                    <i class="fas fa-upload"></i> Import
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <a href="#" class="btn btn-outline-info d-block" data-bs-toggle="modal" data-bs-target="#formatModal">
+                                    <i class="fas fa-question-circle"></i> File Format
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manual Entry -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-edit"></i> Manual Entry</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('shipping.bulk_update_tracking') }}" id="trackingForm">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Current Status</th>
+                                        <th>Current Tracking</th>
+                                        <th>New Tracking Number</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders[:10] %}
+                                    {% if order.status != 'delivered' %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('orders.order_detail', order_id=order.id) }}">
+                                                {{ order.order_number }}
+                                            </a>
+                                        </td>
+                                        <td>{{ order.customer.name }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'primary' if order.status == 'shipped' else 'warning' }}">
+                                                {{ order.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if order.tracking_number %}
+                                                <small>{{ order.tracking_number }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Not set</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <input type="hidden" name="order_ids" value="{{ order.id }}">
+                                            <input type="text" name="tracking_numbers" class="form-control" 
+                                                   placeholder="Enter tracking number" value="{{ order.tracking_number or '' }}">
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Tracking Numbers
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- All Orders with Tracking -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> All Orders - Tracking Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="allOrdersTable">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Order Date</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Tracking Number</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('orders.order_detail', order_id=order.id) }}">
+                                            {{ order.order_number }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.order_date.strftime('%m/%d/%Y') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if order.status == 'delivered' else 'primary' if order.status == 'shipped' else 'warning' }}">
+                                            {{ order.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if order.payment_status == 'confirmed' else 'warning' }}">
+                                            {{ order.payment_status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if order.tracking_number %}
+                                            <span class="font-monospace">{{ order.tracking_number }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Not assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('orders.order_detail', order_id=order.id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Format Modal -->
+<div class="modal fade" id="formatModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">File Format Requirements</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your CSV/Excel file should have the following columns:</p>
+                <ul>
+                    <li><strong>order_number</strong> - The order number from the system</li>
+                    <li><strong>tracking_number</strong> - The tracking number from shipping provider</li>
+                </ul>
+                
+                <p><strong>Example CSV:</strong></p>
+                <pre class="bg-light p-2">order_number,tracking_number
+20240817001,TH123456789
+20240817002,TH987654321
+20240817003,TH555666777</pre>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Make sure the order numbers match exactly with the system.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#allOrdersTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 2, "desc" ]],
+        "columnDefs": [
+            { "orderable": false, "targets": 6 }
+        ]
+    });
+});
+</script>
+{% endblock %}
